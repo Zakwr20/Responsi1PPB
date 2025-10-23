@@ -9,7 +9,7 @@ const port = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json()); // Membaca body JSON dari request
 
 // Inisialisasi Klien Supabase
 const supabaseUrl = process.env.SUPABASE_URL;
@@ -18,23 +18,22 @@ const supabase = createClient(supabaseUrl, supabaseKey);
 
 // === RUTE API (CRUD) ===
 
-// GET /items (Menampilkan seluruh daftar)
-// GET /items?status=Selesai (Bonus Fitur: Filter)
+// 1. READ (GET /items dan GET /items?status=...)
 app.get('/items', async (req, res) => {
   const { status } = req.query;
-  let query = supabase.from('cucian_sepatu').select('*');
+  let query = supabase.from('cucian_sepatukuy').select('*'); // <--- GANTI DI SINI
 
   if (status) {
     query = query.eq('status', status);
   }
-
+  
   const { data, error } = await query.order('id', { ascending: false });
 
   if (error) return res.status(500).json({ error: error.message });
   res.status(200).json(data);
 });
 
-// POST /items (Menambahkan data baru)
+// 2. CREATE (POST /items)
 app.post('/items', async (req, res) => {
   const { nama, status, tanggalMasuk } = req.body;
 
@@ -42,56 +41,46 @@ app.post('/items', async (req, res) => {
     return res.status(400).json({ message: 'Kolom "nama" wajib diisi.' });
   }
 
-  // Siapkan data untuk dimasukkan
   const itemBaru = {
     nama: nama,
-    status: status || 'Sedang Dicuci', // Default jika tidak disediakan
-    tanggal_masuk: tanggalMasuk || new Date().toISOString().split('T')[0] // Default ke hari ini
-    // tanggal_selesai akan null by default
+    status: status || 'Sedang Dicuci',
+    tanggal_masuk: tanggalMasuk || new Date().toISOString().split('T')[0]
   };
 
   const { data, error } = await supabase
-    .from('cucian_sepatu')
+    .from('cucian_sepatukuy') // <--- GANTI DI SINI
     .insert(itemBaru)
     .select()
     .single();
 
   if (error) return res.status(500).json({ error: error.message });
-  // Menggunakan respons dari referensi Anda
   res.status(201).json({ message: "Data sepatu berhasil ditambahkan.", data: data });
 });
 
-// PUT /items/:id (Memperbarui status sepatu)
-// Catatan: Referensi Anda menggunakan PUT, tapi PATCH lebih umum untuk update sebagian.
-// Kita akan tetap pakai PUT sesuai referensi, tapi fungsionalitasnya seperti PATCH.
+// 3. UPDATE (PUT /items/:id)
 app.put('/items/:id', async (req, res) => {
   const { id } = req.params;
-  const { status, tanggalSelesai } = req.body;
-
-  if (!status && !tanggalSelesai) {
-    return res.status(400).json({ message: 'Minimal harus ada "status" atau "tanggalSelesai" untuk update.' });
-  }
+  const { status, tanggalSelesai } = req.body; 
 
   const { data, error } = await supabase
-    .from('cucian_sepatu')
-    .update({ status, tanggal_selesai: tanggalSelesai }) // Update field yang relevan
+    .from('cucian_sepatukuy') // <--- GANTI DI SINI
+    .update({ status: status, tanggal_selesai: tanggalSelesai }) 
     .eq('id', id)
     .select()
     .single();
 
   if (error) return res.status(500).json({ error: error.message });
-  if (!data) return res.status(404).json({ message: 'Data tidak ditemukan.' });
+  if (!data) return res.status(4404).json({ message: 'Data tidak ditemukan.' });
   
-  // Menggunakan respons dari referensi Anda
   res.status(200).json({ message: "Status sepatu berhasil diperbarui.", data: data });
 });
 
-// DELETE /items/:id (Menghapus data sepatu)
+// 4. DELETE (DELETE /items/:id)
 app.delete('/items/:id', async (req, res) => {
   const { id } = req.params;
 
   const { data, error } = await supabase
-    .from('cucian_sepatu')
+    .from('cucian_sepatukuy') // <--- GANTI DI SINI
     .delete()
     .eq('id', id)
     .select()
@@ -100,7 +89,6 @@ app.delete('/items/:id', async (req, res) => {
   if (error) return res.status(500).json({ error: error.message });
   if (!data) return res.status(404).json({ message: 'Data tidak ditemukan.' });
 
-  // Menggunakan respons dari referensi Anda
   res.status(200).json({ message: "Data sepatu berhasil dihapus." });
 });
 
