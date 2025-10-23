@@ -1,32 +1,75 @@
-# 👟 API Layanan Cuci Sepatu
+# 👟 REST API Daftar Barang Cuci Sepatu
 
-REST API sederhana untuk mengelola daftar barang (sepatu) dalam layanan cuci sepatu. Dibuat menggunakan Node.js, Express, Supabase, dan di-deploy di Vercel.
+## Deskripsi Umum
 
-## 🎯 Fitur Utama
-* CRUD (Create, Read, Update, Delete) untuk item cucian.
-* Tracking Status cucian (Diterima, Dicuci, Selesai).
-* Filter data berdasarkan status (`GET /items?status=Selesai`).
+Proyek ini merupakan tugas responsi untuk modul Pembuatan API dengan JavaScript. API ini dibuat menggunakan **Node.js** dan **Express.js**, berfungsi untuk mengelola data sepatu yang sedang dicuci pada sebuah layanan jasa cuci sepatu.
 
-## 💾 Struktur Data (Tabel `cucian_sepatu`)
-| Kolom | Tipe | Deskripsi |
+Tujuan utama proyek ini adalah untuk mempermudah proses pencatatan, pemantauan, dan pembaruan status cucian sepatu secara digital melalui REST API sederhana.
+
+## 🎯 Tujuan
+
+* Mengimplementasikan konsep CRUD (Create, Read, Update, Delete) dalam REST API.
+* Meningkatkan pemahaman penggunaan Express.js sebagai framework backend.
+* Mengelola data menggunakan database **Supabase** (PostgreSQL).
+* Membangun sistem pencatatan yang relevan dengan kebutuhan bisnis nyata.
+* Melakukan deployment API ke server publik (**Vercel**).
+
+## ✨ Fitur Utama API
+
+| Metode | Endpoint | Deskripsi |
 | :--- | :--- | :--- |
-| `id` | `BIGINT` (PK) | ID unik cucian. |
-| `nama_pelanggan` | `TEXT` | Nama pemilik sepatu. |
-| `nama_sepatu` | `TEXT` | Merk/jenis sepatu. |
-| `status` | `TEXT` | Status cucian. Default: 'Diterima'. |
-| `tanggal_masuk` | `TIMESTAMPTZ`| Waktu item diterima. |
+| `GET` | `/items` | Menampilkan seluruh daftar sepatu yang sedang dicuci. |
+| `POST` | `/items` | Menambahkan data sepatu baru ke dalam daftar. |
+| `PUT` | `/items/:id` | Memperbarui status sepatu (misalnya dari "Sedang Dicuci" menjadi "Selesai"). |
+| `DELETE` | `/items/:id` | Menghapus data sepatu yang sudah selesai dicuci. |
+
+### ⭐ Bonus Fitur
+
+API ini juga dilengkapi dengan fitur filter berdasarkan status, misalnya:
+`GET /items?status=Selesai` akan menampilkan hanya sepatu yang sudah selesai dicuci.
+
+## 💾 Struktur Data
+
+Tabel `cucian_sepatu` di Supabase memiliki struktur sebagai berikut:
+
+| Kolom | Tipe | Keterangan |
+| :--- | :--- | :--- |
+| `id` | `BIGINT` | Nomor unik sepatu (Primary Key, Auto-increment). |
+| `nama` | `TEXT` | Nama sepatu atau merek (misal: "Nike Air Force 1"). |
+| `status` | `TEXT` | Status proses cuci (Default: "Sedang Dicuci"). |
+| `tanggal_masuk` | `DATE` | Tanggal sepatu diterima (Default: Hari ini). |
+| `tanggal_selesai` | `DATE` | Tanggal sepatu selesai dicuci (Boleh NULL). |
+
+## ⚙️ Teknologi yang Digunakan
+
+* **Node.js**: Runtime environment untuk menjalankan JavaScript di sisi server.
+* **Express.js**: Framework untuk membangun REST API.
+* **Supabase**: Platform Backend-as-a-Service, digunakan sebagai database PostgreSQL.
+* **Vercel**: Platform untuk deployment API agar bisa diakses publik.
+
+## 🚀 Contoh Request dan Response
+
+**Endpoint Utama:** `[GANTI DENGAN LINK VERCEL ANDA]`
 
 ---
 
-## ⚙️ Contoh Request API
-
-**Endpoint Utama:** `[LINK VERCEL ANDA]`
-
-### 1. Create: Menambah Item Baru
-`POST /items`
-**Body (JSON):**
+### 1. GET /items
+**Deskripsi:** Mendapatkan semua data sepatu.
+**Response (200 OK):**
 ```json
-{
-  "nama_pelanggan": "Budi Santoso",
-  "nama_sepatu": "Vans Old Skool"
-}
+[
+  {
+    "id": 1,
+    "nama": "Converse Chuck Taylor",
+    "status": "Selesai",
+    "tanggal_masuk": "2025-10-01",
+    "tanggal_selesai": "2025-10-03"
+  },
+  {
+    "id": 2,
+    "nama": "Nike Air Max",
+    "status": "Sedang Dicuci",
+    "tanggal_masuk": "2025-10-08",
+    "tanggal_selesai": null
+  }
+]
