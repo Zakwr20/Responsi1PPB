@@ -1,0 +1,28 @@
+### 1. CREATE item baru
+POST http://localhost:3000/items
+Content-Type: application/json
+
+{
+  "nama_pelanggan": "Zaki Wira",
+  "nama_sepatu": "Adidas Samba"
+}
+
+### 2. GET semua item
+GET http://localhost:3000/items
+
+### 3. GET item yang statusnya "Diterima"
+GET http://localhost:3000/items?status=Diterima
+
+### 4. GET item berdasarkan ID (ganti 1 dengan ID yang ada)
+GET http://localhost:3000/items/1
+
+### 5. UPDATE item (ganti 1 dengan ID yang ada)
+PATCH http://localhost:3000/items/1
+Content-Type: application/json
+
+{
+  "status": "Selesai"
+}
+
+### 6. DELETE item (ganti 1 dengan ID yang ada)
+DELETE http://localhost:3000/items/1git
